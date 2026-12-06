@@ -1,0 +1,11 @@
+project-includes = ["src"]
+search-path = ["src"]
+untyped-def-behavior = "check-and-infer-return-type"
+
+[errors]
+bad-index = true
+bad-argument-type = true
+bad-argument-count = true
+bad-override-param-name = true
+bad-return = true
+missing-attribute = true

@@ -1,0 +1,31 @@
+# Public entry points and response constants may be used outside src/.
+from javaobj import JavaClass
+
+from ru.hse.IAuthorizationSource import IAuthorizationSource
+from ru.hse.JavaNumberCodec import _JavaBigInteger
+from ru.hse.OperationResponse import OperationResponse
+from ru.hse.client.ApiClient import ApiClient
+from ru.hse.client.Client import Client
+
+Client
+Client.get_account_manager
+IAuthorizationSource.ping
+ApiClient.ping
+OperationResponse.ACCOUNT_MANAGER_RESPONSE
+OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE
+OperationResponse.UNDEFINED_ERROR_RESPONSE
+OperationResponse.SUCCEED_RESPONSE
+OperationResponse.NO_MONEY_RESPONSE
+OperationResponse.ENCODING_ERROR_RESPONSE
+OperationResponse.ALREADY_INITIATED_RESPONSE
+OperationResponse.NULL_ARGUMENT_EXCEPTION
+
+# javaobj reads these descriptor and BigInteger fields while serializing.
+JavaClass.serialVersionUID
+JavaClass.flags
+JavaClass.fields_names
+JavaClass.fields_types
+_JavaBigInteger.bitCount
+_JavaBigInteger.bitLength
+_JavaBigInteger.firstNonzeroByteNum
+_JavaBigInteger.lowestSetBit
