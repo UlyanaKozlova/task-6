@@ -3561,8 +3561,8 @@ All done! ✨ 🍰 ✨
 [main]	INFO	profile exclude tests: None
 [main]	INFO	cli include tests: None
 [main]	INFO	cli exclude tests: None
-[main]	INFO	running on Python 3.12.14
-Run started:2026-12-05 19:34:03.830909+00:00
+[main]	INFO	running on Python 3.12.13
+Run started:2026-12-06 15:39:19.609439+00:00
 
 Test results:
 	No issues identified.
@@ -3608,28 +3608,28 @@ Files skipped (0):
 [main]	INFO	profile exclude tests: None
 [main]	INFO	cli include tests: None
 [main]	INFO	cli exclude tests: None
-[main]	INFO	running on Python 3.12.14
-Run started:2026-12-05 19:34:03.993269+00:00
+[main]	INFO	running on Python 3.12.13
+Run started:2026-12-06 15:39:19.778656+00:00
 
 Test results:
 	No issues identified.
 
 Code scanned:
-	Total lines of code: 1587
+	Total lines of code: 1613
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 3
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 218
+		Low: 219
 		Medium: 0
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
 		Medium: 34
-		High: 184
+		High: 185
 Files skipped (0):
 
 ```
@@ -3641,9 +3641,9 @@ Files skipped (0):
 Команда: `pytest -q -p no:cacheprovider `
 
 ```text
-........................................................................ [ 62%]
-............................................                             [100%]
-116 passed in 5.68s
+........................................................................ [ 61%]
+.............................................                            [100%]
+117 passed in 6.33s
 
 ```
 
@@ -3682,3 +3682,17 @@ E Failed: DID NOT RAISE <class 'ru.hse.OperationException.OperationException'>
 > assert decoded.code == OperationResponse.SUCCEED
 E assert 5 == 0
 ```
+
+## Первый запуск GitHub Actions
+
+[Запуск #1](https://github.com/UlyanaKozlova/task-6/actions/runs/47666917062): анализаторы завершились с кодом 0. Четыре системных теста получили `404` при запросе `/register`:
+
+```text
+4 failed, 112 passed in 8.52s
+```
+
+После исправления ожидания сервера все проверки и 117 тестов прошли локально.
+
+## Bandit для итоговых тестов без baseline
+
+При запуске `bandit -r tests` получен код 1. В выводе подсчитано 185 замечаний `B101` и 34 замечания `B105`, всего 219. Их причины и применение baseline описаны в основном отчёте.

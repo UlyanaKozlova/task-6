@@ -3,26 +3,56 @@ import shutil
 import time
 import socket
 import pytest
+import requests
 
 # The test starts the bundled server with a fixed argument list and no shell.
 from subprocess import Popen, PIPE, TimeoutExpired, run  # nosec B404
 from pathlib import Path
 from uuid import uuid4
+from unittest.mock import Mock
 
 from ru.hse.OperationException import OperationException
 from ru.hse.OperationResponse import OperationResponse
 from ru.hse.client.Client import Client
 
 
-def _wait_port(host: str, port: int, timeout_s: float = 10.0) -> None:
-    deadline = time.time() + timeout_s
-    while time.time() < deadline:
+def _wait_for_server(host: str, port: int, timeout_s: float = 10.0) -> None:
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
         try:
-            with socket.create_connection((host, port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(f"Server did not start on {host}:{port} within {timeout_s}s")
+            response = requests.post(
+                f"http://{host}:{port}/account/balance",
+                json={"login": "", "session": 0},
+                timeout=0.3,
+            )
+        except (requests.ConnectionError, requests.Timeout):
+            response = None
+        if (
+            response is not None
+            and response.status_code == 200
+            and OperationResponse.from_string(response.text).code
+            == OperationResponse.NOT_LOGGED
+        ):
+            return
+        time.sleep(0.1)
+    raise RuntimeError(
+        f"Server did not become ready on {host}:{port} within {timeout_s}s"
+    )
+
+
+def test_wait_for_server_retries_until_route_is_ready(monkeypatch):
+    post = Mock(
+        side_effect=[
+            requests.ConnectionError("starting"),
+            Mock(status_code=404),
+            Mock(status_code=200, text="2"),
+        ]
+    )
+    monkeypatch.setattr(requests, "post", post)
+
+    _wait_for_server("127.0.0.1", 7000, timeout_s=1)
+
+    assert post.call_count == 3
 
 
 class TestServerClientSystem:
@@ -54,7 +84,7 @@ class TestServerClientSystem:
         )
 
         try:
-            _wait_port("127.0.0.1", port, timeout_s=12)
+            _wait_for_server("127.0.0.1", port, timeout_s=12)
             yield f"http://127.0.0.1:{port}"
         finally:
             if process.poll() is None:
